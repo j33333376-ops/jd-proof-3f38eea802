@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>2교지 수정 반영본</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+:root{--paper:#f6f5f2;--sheet:#fff;--ink:#23211f;--muted:#6f6a64;--line:#e2ded7;--red:#d0103a;--red-soft:#fbe7ee;--org:#d97706;--org-soft:#fdf0dc;--ok:#2f8a4f;
+  --font:'IBM Plex Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#1b1a19;--sheet:#262422;--ink:#ece8e2;--muted:#a39d95;--line:#3a3734;--red:#ff5c8a;--red-soft:#3d1c27;--org:#f0a94a;--org-soft:#3a2d17;--ok:#5cc07f;color-scheme:dark}}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{background:var(--sheet);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+header h1{font-size:16px;margin:0}header h1 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;text-decoration:none;color:inherit;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.counts{font-size:13px;color:var(--muted);margin-left:auto}
+.main{display:grid;grid-template-columns:190px minmax(0,1fr) 380px;min-height:0;overflow:hidden}
+nav{overflow:auto;border-right:1px solid var(--line);padding:8px 10px 30px;background:var(--sheet)}
+nav h3{font-size:12px;color:var(--muted);margin:12px 0 4px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.pb{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:3px 0;font-size:11.5px;cursor:pointer;font-family:var(--mono);position:relative}
+.pb.has{border-bottom:3px solid var(--red)}.pb.pend{border-bottom:3px solid var(--org)}
+.pb.seen{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pb.cur{outline:2px solid var(--red);outline-offset:1px}.pb.hide{display:none}
+.stage{overflow:auto;padding:14px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:10px;max-width:900px;margin:0 auto 8px}
+.ph h2{margin:0;font-size:20px}.ph span{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.ph .tools{margin-left:auto;display:flex;gap:6px}
+.pagewrap{max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.pagewrap img{display:block;width:100%;height:auto}
+.stage.wide .pagewrap,.stage.wide .ph{max-width:1600px}
+aside{border-left:1px solid var(--line);background:var(--sheet);display:flex;flex-direction:column;min-height:0}
+.panel{overflow:auto;padding:14px 16px 20px;flex:1}
+.dock{border-top:1px solid var(--line);padding:10px 16px 12px;display:grid;gap:8px}
+.seenbtn{border:1.5px solid var(--line);background:transparent;border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
+.seenbtn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+textarea{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+.navb{display:flex;gap:6px}.navb button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px;cursor:pointer}
+.navb button.next{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.it{border-left:4px solid var(--red);background:var(--red-soft);border-radius:6px;padding:8px 10px;margin:0 0 10px}
+.it.p{border-color:var(--org);background:var(--org-soft)}
+.it .h{font-size:13px;font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.it .h .n{font-family:var(--mono);color:#fff;background:var(--red);border-radius:4px;padding:0 6px}
+.it.p .h .n{background:var(--org)}
+.it .t{font-size:12px;color:var(--muted);font-weight:500}
+.it .fix{font-size:15px;font-weight:600;margin:4px 0 2px}
+.it .now{font-size:13px;color:var(--muted)}
+.it details{font-size:13px;margin-top:4px}.it summary{cursor:pointer;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+.sec h4{font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:600;letter-spacing:.04em}
+.legend{font-size:12.5px;color:var(--muted);max-width:900px;margin:8px auto 0}
+.legend b.r{color:var(--red)}.legend b.o{color:var(--org)}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);overflow:auto;z-index:50;cursor:zoom-out}
+.zoom img{display:block;width:min(1800px,180vw);margin:0 auto;background:#fff}
+.listbtn{display:none}
+@media (max-width:1100px){.main{grid-template-columns:150px minmax(0,1fr)}aside{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.main{overflow:auto}.panel{overflow:visible}}
+@media (max-width:720px){.main{display:block;overflow:auto}nav{display:none}nav.open{display:block}.listbtn{display:inline-block}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>2교지 수정 반영본<small>교정·쪽 줄이기 반영 완성 모습 · 새 쪽 순서</small></h1>
+  <button class="chip listbtn" id="listbtn" type="button">목록</button>
+  <a class="chip" href="../">← 첨삭 보기(페이지 맞추기·교정하기)</a>
+  <button class="chip" type="button" id="f-all" aria-pressed="true">모든 쪽</button>
+  <button class="chip" type="button" id="f-has" aria-pressed="false">고친 곳 있는 쪽만</button>
+  <span class="counts" id="counts"></span>
+</header>
+<div class="main">
+  <nav id="nav"></nav>
+  <section class="stage" id="stage"></section>
+  <aside>
+    <div class="panel" id="panel"></div>
+    <div class="dock">
+      <button class="seenbtn" id="seen" type="button" aria-pressed="false">이 쪽 확인함 (스페이스)</button>
+      <textarea id="memo" placeholder="이 쪽 메모"></textarea>
+      <div class="navb"><button type="button" id="prev">← 이전 쪽</button><button type="button" id="next" class="next">다음 쪽 →</button></div>
+    </div>
+  </aside>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="jd-2gyo-final-261204"; let st={}; try{st=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let P=[], PEND=[], idx=0, onlyHas=false, wide=false;
+function group(l){if(!l)return"기타";if(l==="안내")return"안내";if(l.startsWith("해설"))return"해설 030~045";if(l.startsWith("OMR")||l==="으뜸상")return"OMR";if(l.startsWith("손으로"))return"손으로 할 것 목록";
+  const n=parseInt(l);return n<154?"1학기 핵심 정리 (134~153)":n<180?"1회 (154~179)":"2회 (180~207)";}
+function short(l){if(!l)return"";if(l==="안내")return"안내";if(l.startsWith("해설"))return l.replace(/\D/g,"").slice(0,3);if(l.startsWith("OMR"))return l.replace("OMR ","").replace(" 인적사항","인적").replace("빈 쪽","빈").slice(0,4);if(l.startsWith("손으로"))return"목록";if(l==="으뜸상")return"상장";return String(parseInt(l));}
+function vis(p){return !onlyHas||p.items.length}
+function renderNav(){let h="",last="";P.forEach((p,i)=>{const g=group(p.label);if(g!==last){if(last)h+="</div>";h+=`<h3>${esc(g)}</h3><div class="grid">`;last=g}
+  const ok=p.items.some(x=>x.ok),pe=p.items.some(x=>!x.ok);
+  h+=`<button type="button" class="pb${ok?" has":""}${pe&&!ok?" pend":""}${st[i]?.s?" seen":""}${i===idx?" cur":""}${vis(p)?"":" hide"}" data-i="${i}" title="${esc(p.label)}">${esc(short(p.label))}</button>`});
+  $("#nav").innerHTML=h+"</div>";}
+function counts(){const n=P.filter(p=>st[p.i]?.s).length;$("#counts").textContent=`확인 ${n} / ${P.length}쪽 · 고친 곳 ${P.reduce((a,p)=>a+p.items.filter(x=>x.ok).length,0)} · 손으로 ${PEND.length}`;}
+function itemHtml(x){return `<div class="it${x.ok?"":" p"}"><div class="h"><span class="n">${x.no}</span>${x.ok?"고침 반영":"손으로·확인"} <span class="t">${esc(x.level)} · ${esc(x.cat||"")} · ${esc(x.subj)} ${esc(x.q)} · 2교지 ${esc(x.old)}쪽</span></div>
+  <div class="fix">${esc(x.fix)}</div><div class="now">지금(2교지): ${esc(x.now)}</div><details><summary>이유</summary>${esc(x.why)}</details></div>`}
+function show(i){idx=Math.max(0,Math.min(P.length-1,i));const p=P[idx];
+  $("#stage").className="stage"+(wide?" wide":"");
+  $("#stage").innerHTML=`<div class="ph"><h2>${esc(p.label||"")}</h2><span>PDF ${idx+1}/${P.length}쪽</span><div class="tools"><button class="chip" id="wd" type="button" aria-pressed="${wide}">넓게</button><button class="chip" id="zm" type="button">크게 보기</button></div></div>
+   <div class="pagewrap"><img id="pimg" src="p/${String(idx).padStart(3,"0")}.jpg" alt="${esc(p.label)}"></div>
+   <p class="legend"><b class="r">빨간 글자·밑줄·번호</b> = 반영한 고침 · <b class="o">주황 점선·번호</b> = 손으로 할 곳·확인할 곳 · 빨간 쪽 번호 = 바뀐 쪽 번호</p>`;
+  const ok=p.items.filter(x=>x.ok),pe=p.items.filter(x=>!x.ok);let h="";
+  if(p.label&&p.label.startsWith("손으로")){h=`<div class="sec"><h4>손으로 할 것·확인할 것 — 전체 ${PEND.length}곳</h4>${PEND.map(x=>itemHtml({...x,ok:false,cat:"",old:x.old})).join("")}</div>`}
+  else{h+=`<div class="sec"><h4>이 쪽에서 반영한 고침 ${ok.length}곳</h4>${ok.length?ok.map(itemHtml).join(""):'<p class="empty">없음</p>'}</div>`;
+    h+=`<div class="sec"><h4>이 쪽에서 손으로 할 곳·확인할 곳 ${pe.length}곳</h4>${pe.length?pe.map(itemHtml).join(""):'<p class="empty">없음</p>'}</div>`;}
+  $("#panel").innerHTML=h;$("#panel").scrollTop=0;$("#stage").scrollTop=0;
+  $("#seen").setAttribute("aria-pressed",String(!!st[idx]?.s));$("#memo").value=st[idx]?.m||"";
+  $("#wd").onclick=()=>{wide=!wide;show(idx)};
+  const zoom=()=>{const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${$("#pimg").src}">`;z.onclick=()=>z.remove();document.body.appendChild(z)};
+  $("#zm").onclick=zoom;$("#pimg").onclick=zoom;
+  renderNav();document.querySelector(".pb.cur")?.scrollIntoView({block:"nearest"});history.replaceState(null,"","#p"+(idx+1));counts();}
+function step(d){for(let i=idx+d;i>=0&&i<P.length;i+=d)if(vis(P[i]))return show(i)}
+$("#nav").onclick=e=>{const b=e.target.closest(".pb");if(b){show(+b.dataset.i);$("#nav").classList.remove("open")}};
+$("#listbtn").onclick=()=>$("#nav").classList.toggle("open");
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+$("#seen").onclick=()=>{st[idx]={...(st[idx]||{}),s:!st[idx]?.s};save();show(idx)};
+$("#memo").oninput=()=>{st[idx]={...(st[idx]||{}),m:$("#memo").value};save()};
+$("#f-all").onclick=()=>{onlyHas=false;$("#f-all").setAttribute("aria-pressed","true");$("#f-has").setAttribute("aria-pressed","false");renderNav()};
+$("#f-has").onclick=()=>{onlyHas=true;$("#f-has").setAttribute("aria-pressed","true");$("#f-all").setAttribute("aria-pressed","false");renderNav()};
+document.addEventListener("keydown",e=>{if(e.target.matches("textarea"))return;if(e.key==="ArrowRight"||e.key==="j")step(1);else if(e.key==="ArrowLeft"||e.key==="k")step(-1);else if(e.key===" "){e.preventDefault();$("#seen").click()}});
+(async()=>{const m=await(await fetch("meta.json",{cache:"no-store"})).json();P=m.pages;PEND=m.pending;
+  const h=parseInt(location.hash.slice(2));show(h?h-1:0);})();
+</script>
+</body>
+</html>
