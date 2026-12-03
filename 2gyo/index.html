@@ -100,6 +100,11 @@ table.plan{border-collapse:collapse;width:100%;max-width:1000px;margin:0 auto;fo
 table.plan th,table.plan td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 table.plan th{background:var(--paper);color:var(--muted);font-weight:600}
 table.plan td.chg{color:var(--red);font-weight:600}
+.hsbox{max-width:820px;margin:0 auto 14px}
+.hsbox h3{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.hsnew{font-size:17px;line-height:1.75;padding:12px 14px;border:2px solid var(--blue);border-radius:8px;background:var(--blue-soft);position:relative}
+.hsold{font-size:15px;line-height:1.8;padding:10px 12px;background:var(--paper);border-radius:8px}
+.cnt{font-size:22px;font-weight:700}.cnt small{font-size:13px;color:var(--muted);font-weight:500}
 ol.todo{margin:0;padding-left:20px}ol.todo li{margin:0 0 8px;font-size:15px}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:50;padding:20px;cursor:zoom-out}
 .zoom img{max-width:none;width:min(1200px,96vw);background:#fff}
@@ -166,13 +171,24 @@ function visible(it){const s=status[it.id]?.s||""; if(mode==="fit")return filter
   if(filter==="todo")return !s; if(filter==="필수"||filter==="확인")return it.level===filter; return true;}
 function renderNav(){let h="",last="";
   ITEMS.forEach((it,i)=>{const g=mode==="fit"?it.group:(it.subj||it.page); if(g!==last){if(last)h+="</div>";h+=`<h3>${esc(g)}</h3><div class="qgrid">`;last=g}
-    h+=`<button type="button" class="q${i===idx?" cur":""}${visible(it)?"":" hide"}" data-i="${i}" data-l="${esc(it.level)}" data-s="${status[it.id]?.s||""}" title="${esc(mode==="fit"?it.title:it.page+" "+it.q+" "+it.cat)}">${mode==="fit"?i+1:it.no}</button>`});
+    h+=`<button type="button" class="q${i===idx?" cur":""}${visible(it)?"":" hide"}" data-i="${i}" data-l="${esc(it.level)}" data-s="${status[it.id]?.s||""}" title="${esc(mode==="fit"?it.title:it.page+" "+it.q+" "+it.cat)}">${it.kind==="hs"?it.q:String(it.no).replace("단계","")}</button>`});
   $("#nav").innerHTML=h+"</div>";}
 function renderCounts(){const c={done:0,hold:0,skip:0};ITEMS.forEach(it=>{const s=status[it.id]?.s;if(c[s]!==undefined)c[s]++});
   const N=ITEMS.length, left=N-c.done-c.hold-c.skip;
   const lv={필수:0,권장:0,확인:0};if(mode==='fix')ITEMS.forEach(it=>lv[it.level]++);
   $("#counts").innerHTML=`옮김 <b>${c.done}</b> · 보류 <b>${c.hold}</b> · 안 고침 <b>${c.skip}</b> · 남음 <b>${left}</b> / ${N} ${mode==="fix"?`<span style="margin-left:6px">(필수 ${lv.필수}·권장 ${lv.권장}·확인 ${lv.확인})</span>`:" 단계"}`;
   $("#bar").innerHTML=`<i style="width:${c.done/N*100}%;background:var(--ok)"></i><i style="width:${c.hold/N*100}%;background:var(--org)"></i><i style="width:${c.skip/N*100}%;background:var(--no)"></i>`;}
+function hsStage(it){
+  return `<div class="pagehead"><span class="bp">해설 ${esc(it.oldpage)}쪽 → 새 ${esc(it.newpage)}쪽</span><h2>${esc(it.title)}</h2></div>
+  <div class="hsbox"><h3>지금 2교지 (해설 ${esc(it.oldpage)}쪽에서 이 문항 부분)</h3><div class="figwrap"><img src="${esc(it.img)}" width="${it.w}" height="${it.h}" alt="지금 풀이"></div></div>
+  <div class="hsbox"><h3>새 풀이 (이 글로 통째로 바꿈 · 새 ${esc(it.newpage)}쪽)</h3><div class="hsnew">${esc(it.new)}<button class="copy" type="button" id="cp">복사</button></div></div>
+  <div class="hsbox"><h3>어떻게 줄었나 (빨간 줄 = 뺀 말, 파란 글 = 바꾸거나 넣은 말)</h3><div class="hsold">${diff(it.old,it.new)||`<del>${esc(it.old)}</del>`}</div></div>`;}
+function hsPanel(it){const r=it.oc?Math.round((1-it.nc/it.oc)*100):0;
+  let h=`<div class="sec"><h4>글자 수 (띄어쓰기 빼고)</h4><div class="cnt">${it.oc} → ${it.nc} <small>${r>=0?r+"% 줄임":(-r)+"% 늘어남"}</small></div></div>`;
+  h+=`<div class="sec"><h4>정답</h4><div class="big" style="font-size:18px">${esc(it.answer)}</div></div>`;
+  if(it.issue)h+=`<div class="sec"><h4>확인 메모 (원래 풀이의 문제·고친 까닭)</h4><div class="why">${esc(it.issue)}</div></div>`;
+  h+=`<div class="sec"><h4>원래 풀이 전문</h4><div class="why" style="color:var(--muted)">${esc(it.old)}</div></div>`;
+  return h;}
 function fitStage(it){
   let h=`<div class="pagehead"><span class="bp">${esc(it.group)}</span><h2>${esc(it.title)}</h2></div>`;
   if(it.kind==="plan"){h+=`<table class="plan"><tr><th>구간</th><th>지금</th><th>바뀐 뒤</th><th>작업</th></tr>${it.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="${r[1]!==r[2]?"chg":""}">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</table>`;return h}
@@ -181,12 +197,12 @@ function fitStage(it){
     if(p.new)h+=`<figure><img src="${esc(p.new)}" alt="${esc(p.new_cap)}"><figcaption>${esc(p.new_cap)}</figcaption></figure>`;else if(p.new_cap)h+=`<div class="gone">${esc(p.new_cap)}</div>`;h+=`</div>`}
   return h+`</div>`;}
 function fitPanel(it){return `<div class="sec"><h4>할 일</h4><ol class="todo">${it.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
-function stageHtml(it){if(mode==="fit"&&it.kind)return fitStage(it);
+function stageHtml(it){if(it.kind==="hs")return hsStage(it);if(mode==="fit"&&it.kind)return fitStage(it);
   return `<div class="pagehead"><span class="bp">${esc(it.page)}</span><h2>${it.no}. ${esc(it.subj)} ${it.q?esc(it.q)+"번":""}</h2></div>
   <div class="figwrap"><img src="${esc(it.img)}" width="${it.w}" height="${it.h}" alt="${esc(it.page)} 고칠 자리"></div>
   <p class="legend">${it.placed?"상자 = 고칠 자리 (상자 왼쪽 위 숫자 = 번호)":"이 항목은 자리를 상자로 표시하지 못했습니다 — 오른쪽 설명을 보고 찾아 주세요."}</p>
   <div class="whole"><img src="img/page_${esc(it.pk)}.jpg" alt="쪽 전체"><p>쪽 전체에서의 위치. 같은 쪽의 다른 고칠 곳도 번호로 보입니다.</p></div>`;}
-function panelHtml(it){if(mode==="fit"&&it.kind)return fitPanel(it);
+function panelHtml(it){if(it.kind==="hs")return hsPanel(it);if(mode==="fit"&&it.kind)return fitPanel(it);
   let h=`<div class="sec"><span class="tag ${esc(it.level)}">${esc(it.level)}</span> <span class="tag cat">${esc(it.cat)}</span></div>`;
   h+=`<div class="sec"><h4>고칠 글 (그대로 옮겨 적기)</h4><div class="fix ${esc(it.level)}">${esc(it.fix)||"(설명 참고)"}<button class="copy" type="button" id="cp">복사</button></div></div>`;
   h+=`<div class="sec"><h4>지금 2교지</h4><div class="now">${esc(it.now)}</div></div>`;
@@ -198,7 +214,7 @@ function syncDock(){const it=ITEMS[idx];if(!it)return;const v=status[it.id]||{};
   const m=$("#memo");if(document.activeElement!==m)m.value=v.memo||"";}
 function show(i){if(!ITEMS.length)return;idx=Math.max(0,Math.min(ITEMS.length-1,i));const it=ITEMS[idx];
   $("#stage").innerHTML=stageHtml(it);$("#panel").innerHTML=panelHtml(it);$("#panel").scrollTop=0;$("#stage").scrollTop=0;
-  const cp=$("#cp");if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(it.fix).then(()=>toast("복사함"),()=>toast("복사 못 함"))};
+  const cp=$("#cp");if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(it.fix||it.new).then(()=>toast("복사함"),()=>toast("복사 못 함"))};
   document.querySelectorAll(".pair img").forEach(im=>im.onclick=()=>{const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${im.src}">`;z.onclick=()=>z.remove();document.body.appendChild(z)});
   syncDock();renderNav();document.querySelector(".q.cur")?.scrollIntoView({block:"nearest"});
   history.replaceState(null,"","#"+it.id);try{localStorage.setItem(LS+"-pos-"+mode,it.id)}catch(e){}}
@@ -227,7 +243,8 @@ $("#exp").onclick=()=>{const out={};[...FIT,...FIX].forEach(it=>{const v=status[
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
   a.download="2교지_교정체크_"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"")+".json";a.click();toast("내보냄 ("+Object.keys(out).length+"건)")};
 $("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());let n=0;for(const[id,v]of Object.entries(d)){status[id]={s:v.s||"",memo:v.memo||""};n++}lsSave();renderNav();renderCounts();syncDock();toast(n+"건 불러옴")}catch(err){toast("파일을 읽지 못했습니다")}e.target.value=""};
-(async()=>{lsLoad();try{let FN;[FIX,FIT,FN]=await Promise.all(["data.json","fit.json","fitnum.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.json())));FIT=FIT.concat(FN)}catch(e){$("#stage").innerHTML="<p>자료를 못 불러왔습니다. 새로 고침해 주세요.</p>";return}
+(async()=>{lsLoad();try{let FN,HS;[FIX,FIT,FN,HS]=await Promise.all(["data.json","fit.json","fitnum.json","hs.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.json())));
+  {const o=[];for(const st of FIT){o.push(st);const m=/^f1(\d)$/.exec(st.id);if(m)o.push(...HS.filter(x=>x.id[1]===String(+m[1]+1)))}FIT=o.concat(FN)}}catch(e){$("#stage").innerHTML="<p>자료를 못 불러왔습니다. 새로 고침해 주세요.</p>";return}
   const h=location.hash.slice(1);const m=(h.startsWith("f")||FIT.some(x=>x.id===h))?"fit":"fix";setMode(h?m:"fit",h||null);})();
 </script>
 </body>
